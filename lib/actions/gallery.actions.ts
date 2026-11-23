@@ -508,12 +508,14 @@ export async function createGallery(input: CreateGalleryInput) {
     const pg = await getPrivateGalleryEntitlements(userId)
     // Every tier now caps *concurrent* client galleries — free included
     // (1 at a time). Deleting one frees the slot (see
-    // docs/private-gallery-lifecycle-plan.md §1.ג / §1.ד).
+    // docs/private-gallery-lifecycle-plan.md §1.ג / §1.ד). Galleries opened
+    // from a bought pass are paid for separately and don't occupy a tier slot.
     const { count: privateGalleryCount } = await supabase
       .from('galleries')
       .select('id', { count: 'exact', head: true })
       .eq('user_id', userId)
       .eq('gallery_type', 'selection')
+      .is('pass_bundle_id', null)
     const limitError = buildPrivateGalleryCountLimitError(
       privateGalleryCount ?? 0,
       pg.limits.maxGalleries,
@@ -928,13 +930,14 @@ export async function getPrivateGalleryQuota() {
       .from('galleries')
       .select('id', { count: 'exact', head: true })
       .eq('user_id', userId)
-      .eq('gallery_type', 'selection'),
+      .eq('gallery_type', 'selection')
+      .is('pass_bundle_id', null),
     getPrivateGalleryEntitlements(userId),
   ])
 
   // Every tier caps *concurrent* client galleries now (free = 1 at a time);
   // deleting one frees the slot. "X מתוך Y" = current selection galleries
-  // against the tier's max.
+  // against the tier's max — pass galleries excluded, same as createGallery.
   const galleryCount = count ?? 0
   const canCreateGallery = galleryCount < pg.limits.maxGalleries
 
