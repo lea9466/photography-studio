@@ -11,9 +11,9 @@ type SendGalleryConfirmDialogProps = {
 }
 
 /**
- * Confirmation before a client gallery's FIRST send. The send freezes the
- * source album — "one-time use", the photographer can only upload edited
- * deliverables afterwards. See docs/private-gallery-lifecycle-plan.md §1.ז.
+ * Confirmation before a client gallery's FIRST send. The send fixes the
+ * gallery's deletion date (photos stay editable). See
+ * docs/private-gallery-lifecycle-plan.md §1.ז.
  */
 export function SendGalleryConfirmDialog(props: SendGalleryConfirmDialogProps) {
   return (
@@ -22,8 +22,8 @@ export function SendGalleryConfirmDialog(props: SendGalleryConfirmDialogProps) {
       title="לשלוח את הגלריה ללקוח?"
       description={
         <>
-          אחרי השליחה <strong>לא ניתן להוסיף או למחוק תמונות</strong> בגלריה זו — רק
-          להעלות תמונות מעובדות בהמשך. ודאי שכל תמונות האלבום הועלו.
+          מרגע השליחה <strong>תאריך המחיקה של הגלריה נקבע ולא ניתן להאריך אותו</strong>.
+          אפשר להמשיך להוסיף ולמחוק תמונות גם אחרי השליחה.
         </>
       }
       confirmLabel="שלח ללקוח"

@@ -68,9 +68,8 @@ export async function ClientGalleryDetail({
   studioName,
 }: ClientGalleryDetailProps) {
   const clientLink = `/g/${gallery.id}`
-  // One-time use: once sent, the source album is frozen (see
-  // docs/private-gallery-lifecycle-plan.md).
-  const albumLocked = Boolean(gallery.photos_locked_at)
+  // Once sent, the deletion date is fixed (photos stay editable).
+  const expiryLocked = Boolean(gallery.photos_locked_at)
 
   // Suspended = the private-gallery subscription lapsed past its 15-day grace.
   // The client AND the photographer are blocked from the content until renewal.
@@ -239,7 +238,7 @@ export async function ClientGalleryDetail({
             title: gallery.title,
             expires_at: gallery.expires_at,
           }}
-          locked={albumLocked}
+          locked={expiryLocked}
           settings={settings}
           downloadPermissionsEnabled={DOWNLOAD_PERMISSIONS_ENABLED}
           coverUrl={coverUrl}
@@ -252,11 +251,7 @@ export async function ClientGalleryDetail({
         tone="burgundy"
         icon={<Upload className="h-5 w-5" />}
         title="תמונות"
-        summary={
-          albumLocked
-            ? `${photos.length} תמונות · אלבום המקור נעול`
-            : `${photos.length} תמונות`
-        }
+        summary={`${photos.length} תמונות`}
         defaultOpen
       >
         <GalleryPhotosSection
@@ -277,7 +272,6 @@ export async function ClientGalleryDetail({
           }
           processedTabLocked={!isClientSelectionComplete(gallery.status)}
           watermarkPlacement="center"
-          albumLocked={albumLocked}
         />
       </CollapsibleSection>
 

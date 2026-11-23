@@ -85,13 +85,6 @@ type GalleryPhotosSectionProps = {
    * galleries.
    */
   watermarkPlacement?: WatermarkPlacement
-  /**
-   * Client galleries: the source album has been frozen by the gallery's first
-   * send ("one-time use"). On the "רגילות" tab, uploading and deleting album
-   * photos is disabled; the "מעובדות" (edited deliverables) tab is unaffected.
-   * See docs/private-gallery-lifecycle-plan.md.
-   */
-  albumLocked?: boolean
 }
 
 export function GalleryPhotosSection({
@@ -109,7 +102,6 @@ export function GalleryPhotosSection({
   privateGalleryPhotoLimit,
   processedTabLocked = false,
   watermarkPlacement = 'corner',
-  albumLocked = false,
 }: GalleryPhotosSectionProps) {
   const publicOnlyMvp = publicOnlyMvpProp ?? PUBLIC_ONLY_MVP
   // The processed-tab lock only bites on client galleries; when publicOnlyMvp
@@ -487,19 +479,7 @@ export function GalleryPhotosSection({
       >
         <div className="space-y-6 sm:space-y-8">
           {/* One compact notices block instead of a stack of coloured banners. */}
-          {albumLocked && activeTab === 'regular' ? (
-            <p className="flex items-start gap-2 rounded-xl border border-[#7D3A52]/20 bg-[#7D3A52]/[0.05] px-4 py-3 text-sm text-[#48464c]">
-              <Lock className="mt-0.5 h-4 w-4 shrink-0 text-[#7D3A52]" aria-hidden />
-              <span>
-                <span className="font-semibold text-[#100d1f]">האלבום נעול.</span> הגלריה
-                נשלחה ללקוח — אי אפשר להוסיף או למחוק תמונות באלבום. תמונות מעובדות
-                מעלים בטאב &quot;מעובדות&quot;.
-              </span>
-            </p>
-          ) : null}
-          {/* Drag & Drop Zone — hidden on the "רגילות" tab once the album is
-              frozen (client gallery sent). The "מעובדות" tab still uploads. */}
-          {albumLocked && activeTab === 'regular' ? null : (
+          {/* Drag & Drop Zone */}
           <div
             className={`border-2 border-dashed border-[#c9c5cd] bg-white rounded-xl p-5 sm:p-6 md:p-8 flex flex-col items-center justify-center text-center transition-all duration-300 group ${
               atPhotoLimit || isUploading
@@ -559,7 +539,6 @@ export function GalleryPhotosSection({
               }}
             />
           </div>
-          )}
 
           {/* Upload Progress Bar */}
           {isUploading && uploadProgress && !isGalleryUploadFinished(uploadProgress) ? (
@@ -568,7 +547,7 @@ export function GalleryPhotosSection({
 
           {/* Upload Grid */}
           <div className="space-y-4">
-            {activeTab === 'regular' && !publicOnlyMvp && !albumLocked && (
+            {activeTab === 'regular' && !publicOnlyMvp && (
               <p className="text-xs leading-relaxed text-[#48464c]">
                 {lockProcessedTab
                   ? 'טאב "מעובדות" ייפתח אחרי שהלקוח ילחץ על "סיימתי לבחור".'
@@ -682,16 +661,14 @@ export function GalleryPhotosSection({
                     >
                       הסתר מלקוח
                     </Button>
-                    {!(albumLocked && activeTab === 'regular') && (
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => setDeleteDialogOpen(true)}
-                        className="border-red-300 hover:bg-red-50 text-red-600 text-xs"
-                      >
-                        מחק נבחרים ({currentSelectedIds.size})
-                      </Button>
-                    )}
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setDeleteDialogOpen(true)}
+                      className="border-red-300 hover:bg-red-50 text-red-600 text-xs"
+                    >
+                      מחק נבחרים ({currentSelectedIds.size})
+                    </Button>
                   </>
                 )}
               </div>
