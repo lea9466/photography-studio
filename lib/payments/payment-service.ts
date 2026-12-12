@@ -660,7 +660,20 @@ export class PaymentService {
 
     const planViews = availablePlans.map(toPlanView)
 
-    const canStartNewCheckout = subscription?.status !== 'active'
+    // A one-time grant never gets a renewal event, so its row keeps
+    // status 'active' after the paid period ends. Report it as expired —
+    // otherwise the billing page shows "פעיל" with no plans/pay buttons and
+    // the customer has no way to pay again. Scoped to one_time: a recurring
+    // row's period end can lag until sumit-period-reconciliation syncs it, and
+    // must never reopen checkout (double subscription).
+    const oneTimeLapsed =
+      subscription?.status === 'active' &&
+      subscription.payment_type === 'one_time' &&
+      subscription.current_period_end !== null &&
+      new Date(subscription.current_period_end).getTime() < Date.now()
+    const effectiveStatus = oneTimeLapsed ? 'expired' : subscription?.status
+
+    const canStartNewCheckout = effectiveStatus !== 'active'
 
     return {
       configured: true,
@@ -674,7 +687,7 @@ export class PaymentService {
         subscription && plan
           ? {
             id: subscription.id,
-            status: subscription.status,
+            status: effectiveStatus ?? subscription.status,
             currentPeriodStart: subscription.current_period_start,
             currentPeriodEnd: subscription.current_period_end,
             nextPaymentAt: subscription.next_payment_at,

@@ -93,6 +93,8 @@ function SubscriptionSectionHeader({
 type SubscriptionPanelProps = {
   trialEndDate: string
   referralCode: string | null
+  /** False for a paying subscriber — the trial countdown is irrelevant then. */
+  showTrial?: boolean
 }
 
 function formatTrialEndDate(value: string) {
@@ -104,6 +106,7 @@ function formatTrialEndDate(value: string) {
 export function SubscriptionPanel({
   trialEndDate,
   referralCode,
+  showTrial = true,
 }: SubscriptionPanelProps) {
   const [copied, setCopied] = useState(false)
   const daysLeft = daysUntilTrialEnd(trialEndDate)
@@ -118,6 +121,7 @@ export function SubscriptionPanel({
 
   return (
     <div className="space-y-8 md:space-y-10">
+      {showTrial ? (
       <SubscriptionSection>
         <SubscriptionSectionHeader
           index={1}
@@ -144,19 +148,20 @@ export function SubscriptionPanel({
               </p>
               {daysLeft === 0 ? (
                 <p className="mt-2 text-sm text-(--foreground)">
-                  כרגע מערכת התשלומים נמצאת בשלבי סיום. הגישה שלך נשארת פתוחה עד
-                  לפתיחת התשלומים.
+                  תקופת הניסיון הסתיימה. כדי להמשיך עם כל אפשרויות הפרו באתר,
+                  בחרי מסלול במנוי האתר למעלה.
                 </p>
               ) : null}
             </div>
           </div>
         </SubscriptionSubPanel>
       </SubscriptionSection>
+      ) : null}
 
       {referralCode ? (
         <SubscriptionSection>
           <SubscriptionSectionHeader
-            index={2}
+            index={showTrial ? 2 : 1}
             icon={Gift}
             title="חברה מביאה חברה"
             description="שתפי את הקישור האישי שלך עם צלמות אחרות וקבלי שבוע נוסף לתקופת הניסיון"

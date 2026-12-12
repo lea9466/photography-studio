@@ -284,11 +284,21 @@ export function SumitCardForm({
           {error ? <p className="text-sm text-red-700">{error}</p> : null}
 
           <div className="flex flex-wrap gap-3 pt-1">
-            <Button type="submit" disabled={busy || !scriptReady}>
+            <Button
+              type="submit"
+              disabled={busy || !scriptReady}
+              className="bg-[#7D3A52] font-semibold text-white shadow-md shadow-[#7D3A52]/25 hover:scale-100 hover:bg-[#6a2f44]"
+            >
               {busy ? <Loader2 className="ml-2 h-4 w-4 animate-spin" /> : null}
               {busy ? 'מעבד תשלום…' : 'הצטרפי למנוי'}
             </Button>
-            <Button type="button" variant="outline" onClick={onCancel} disabled={busy}>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={onCancel}
+              disabled={busy}
+              className="border-[#7D3A52]/30 text-[#7D3A52] hover:bg-[#7D3A52]/5"
+            >
               ביטול
             </Button>
           </div>

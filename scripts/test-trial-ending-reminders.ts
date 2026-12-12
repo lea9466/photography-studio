@@ -477,7 +477,7 @@ test('UI shows coming soon while checkout is disabled and keeps trial open', asy
 
   assert.match(billing, /זמין בקרוב/)
   assert.match(billing, /תקופת הניסיון שלך ממשיכה לפעול כרגיל/)
-  assert.match(panel, /הגישה שלך נשארת פתוחה עד/)
+  assert.match(panel, /תקופת הניסיון הסתיימה/)
   assert.doesNotMatch(middleware, /hasActiveSubscription|ENFORCE_SUBSCRIPTION/)
   assert.doesNotMatch(layout, /hasActiveSubscription|ENFORCE_SUBSCRIPTION/)
   const previousEnforce = process.env.ENFORCE_SUBSCRIPTION_ACCESS

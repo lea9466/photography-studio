@@ -106,7 +106,7 @@ export default async function SubscriptionPage({
                 <SubscriptionPlanBadge plan={entitlements.isPro ? 'pro' : 'free'} />
               </div>
               <p className="max-w-xl text-sm leading-relaxed text-(--muted)">
-                מעקב אחר תקופת הניסיון ושיתוף עם חברות צלמות
+                מנוי הפרו לאתר הסטודיו שלך, תשלום ושיתוף עם חברות צלמות
               </p>
             </div>
           </div>
@@ -121,6 +121,7 @@ export default async function SubscriptionPage({
           <SubscriptionPanel
             trialEndDate={row.trial_end_date}
             referralCode={referralCode}
+            showTrial={billingStatus.subscription?.status !== 'active'}
           />
         ) : null}
       </div>

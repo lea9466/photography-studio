@@ -2,7 +2,15 @@
 
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { AlertCircle, CheckCircle2, CreditCard, Loader2, Wallet } from 'lucide-react'
+import {
+  AlertCircle,
+  Check,
+  CheckCircle2,
+  CreditCard,
+  Images,
+  Loader2,
+  Wallet,
+} from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { SumitCardForm } from '@/components/dashboard/subscription/SumitCardForm'
 import type { CurrentSubscriptionView, PlanView } from '@/lib/payments/payment-service'
@@ -13,6 +21,23 @@ type Props = {
   checkoutSuccess?: boolean
   checkoutError?: boolean
 }
+
+// Explicit colours: the shared Button's default variant uses the broken
+// Tailwind v4 `bg-[--accent]` shorthand and renders with no background, so a
+// pay CTA looked like plain text.
+const PAY_BUTTON_CLASS =
+  'h-12 w-full rounded-xl bg-[#7D3A52] text-base font-semibold text-white shadow-md shadow-[#7D3A52]/25 hover:bg-[#6a2f44] hover:scale-100'
+
+/** What the public-site Pro plan unlocks — same list as the Hanukkah email. */
+const SITE_PRO_FEATURES = [
+  'מגוון עיצובים לחלק הפתיחה (הירו) של האתר',
+  'עד 4 גלריות תיק עבודות באתר',
+  'וידאו בפתיחת האתר',
+  'המלצות לקוחות',
+  'חבילות ומחירון',
+  'לפני / אחרי',
+  'פוסטים ושאלות נפוצות',
+]
 
 const STATUS_LABELS: Record<string, string> = {
   pending: 'ממתין לאישור תשלום',
@@ -273,11 +298,39 @@ export function SubscriptionBillingPanel({
           <CreditCard className="h-5 w-5" />
         </div>
         <div>
-          <h2 className="text-lg font-semibold text-(--foreground)">המנוי שלי</h2>
+          <h2 className="text-lg font-semibold text-(--foreground)">מנוי האתר</h2>
           <p className="mt-1 text-sm text-(--muted)">
-            ניהול מסלול החיוב ואמצעי התשלום
+            מנוי הפרו לאתר הסטודיו שלך: מסלול החיוב ואמצעי התשלום
           </p>
         </div>
+      </div>
+
+      <div className="rounded-xl border border-(--border)/60 bg-white/80 p-5">
+        <p className="text-sm font-semibold text-(--foreground)">מה כלול במנוי האתר</p>
+        <ul className="mt-3 grid gap-x-6 gap-y-2 text-sm text-(--foreground) sm:grid-cols-2">
+          {SITE_PRO_FEATURES.map((feature) => (
+            <li key={feature} className="flex items-start gap-2">
+              <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#7D3A52]" aria-hidden />
+              <span>{feature}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <div className="flex flex-col gap-3 rounded-xl border border-violet-200 bg-violet-50 p-4 text-sm text-violet-900 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex items-start gap-3">
+          <Images className="mt-0.5 h-5 w-5 shrink-0" aria-hidden />
+          <p className="leading-relaxed">
+            <strong>גלריות פרטיות ללקוחות</strong> (שליחת התמונות ללקוחה בקישור
+            פרטי) הן מוצר נפרד ואינן כלולות במנוי האתר.
+          </p>
+        </div>
+        <a
+          href="/dashboard/usage-packages"
+          className="inline-flex shrink-0 items-center justify-center rounded-lg bg-violet-700 px-4 py-2 font-semibold text-white hover:bg-violet-800"
+        >
+          לתשלום על גלריות פרטיות
+        </a>
       </div>
 
       {subscription?.status === 'active' && activePlan ? (
@@ -329,7 +382,17 @@ export function SubscriptionBillingPanel({
         </div>
       ) : availablePlans.length > 0 ? (
         <div className="space-y-3">
-          <p className="text-sm text-(--muted)">בחרי מסלול מינוי:</p>
+          {subscription?.status === 'expired' && subscription.currentPeriodEnd ? (
+            <div className="flex gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">
+              <AlertCircle className="h-5 w-5 shrink-0" />
+              <p>
+                התקופה ששילמת עליה הסתיימה ב-{formatDate(subscription.currentPeriodEnd)}.
+                כדי לחדש את הפרו, בחרי מסלול:
+              </p>
+            </div>
+          ) : (
+            <p className="text-sm text-(--muted)">בחרי מסלול מינוי:</p>
+          )}
           <div className="grid gap-3 sm:grid-cols-2">
               {smokeTestPlans.map((plan) => {
                 const selected = selectedPlan?.code === plan.code
@@ -414,7 +477,7 @@ export function SubscriptionBillingPanel({
                     ) : (
                       <Button
                         type="button"
-                        className="w-full"
+                        className={PAY_BUTTON_CLASS}
                         disabled={
                           Boolean(busy) ||
                           isImpersonating ||
@@ -427,7 +490,10 @@ export function SubscriptionBillingPanel({
                           selectedPlanCode === plan.code ? (
                           <Loader2 className="ml-2 h-4 w-4 animate-spin" />
                         ) : null}
-                        {status.paymentsFormEnabled ? 'המשך לתשלום' : 'לתשלום'}
+                        <CreditCard className="h-4 w-4" aria-hidden />
+                        {plan.billingInterval === 'year'
+                          ? 'להצטרפות במסלול השנתי'
+                          : 'להצטרפות במסלול החודשי'}
                       </Button>
                     )}
                     {!status.paymentsFormEnabled &&
@@ -533,6 +599,7 @@ export function SubscriptionBillingPanel({
                 </div>
                 <Button
                   type="button"
+                  className={`${PAY_BUTTON_CLASS} sm:w-auto sm:px-6`}
                   disabled={Boolean(busy) || isImpersonating || blockCheckout}
                   onClick={() =>
                     callAction('/api/payments/checkout', {
@@ -610,6 +677,7 @@ export function SubscriptionBillingPanel({
             <Button
               type="button"
               variant="outline"
+              className="border-[#7D3A52]/30 text-[#7D3A52] hover:bg-[#7D3A52]/5"
               disabled={Boolean(busy) || isImpersonating}
               onClick={() =>
                 callAction('/api/payments/subscription/payment-method')
@@ -620,6 +688,7 @@ export function SubscriptionBillingPanel({
             <Button
               type="button"
               variant="outline"
+              className="border-[#7D3A52]/30 text-[#7D3A52] hover:bg-[#7D3A52]/5"
               disabled={
                 Boolean(busy) ||
                 isImpersonating ||
