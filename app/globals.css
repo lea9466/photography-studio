@@ -1,6 +1,12 @@
 @import url('https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700&display=swap');
 @import 'tailwindcss';
 
+/* The app has no dark mode. Tailwind v4's default `dark:` follows the OS
+   setting, so on dark-mode devices only the few `dark:` classes flipped
+   (e.g. sidebar group pills turned dark purple) while the rest stayed light.
+   Bind `dark:` to a `.dark` class that is never set → always the light look. */
+@custom-variant dark (&:where(.dark, .dark *));
+
 /* Dashboard-specific CSS variables - FIXED, never change with themes */
 :root {
   --dashboard-background: #ffffff;
