@@ -133,7 +133,7 @@ export function getMaxPublicGalleriesForPhotographer(
 }
 
 /** Max photos across all public galleries per photographer account */
-export const MAX_PUBLIC_PHOTOS_PER_PHOTOGRAPHER = 160
+export const MAX_PUBLIC_PHOTOS_PER_PHOTOGRAPHER = 200
 
 export function getRemainingPublicGalleryPhotoSlots(currentCount: number): number {
   return Math.max(0, MAX_PUBLIC_PHOTOS_PER_PHOTOGRAPHER - currentCount)

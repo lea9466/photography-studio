@@ -16,7 +16,7 @@ export const FREE_GALLERY_PHOTO_LIMIT = 30
  *  Some accounts get a higher per-email override there; this resolver is pure
  *  and has no DB access, so it reflects the base PRO allowance only. */
 export const PRO_PUBLIC_GALLERY_LIMIT = 4
-export const PRO_PUBLIC_PHOTO_LIMIT = 160
+export const PRO_PUBLIC_PHOTO_LIMIT = 200
 
 export const FREE_LIMITS: StudioLimits = {
   heroImages: FREE_HERO_IMAGE_LIMIT,
