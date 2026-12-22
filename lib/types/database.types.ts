@@ -776,6 +776,35 @@ export type Database = {
           },
         ]
       }
+      site_daily_views: {
+        Row: {
+          user_id: string
+          day: string
+          views: number
+          visitors: number
+        }
+        Insert: {
+          user_id: string
+          day: string
+          views?: number
+          visitors?: number
+        }
+        Update: {
+          user_id?: string
+          day?: string
+          views?: number
+          visitors?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'site_daily_views_user_id_fkey'
+            columns: ['user_id']
+            isOneToOne: false
+            referencedRelation: 'users'
+            referencedColumns: ['id']
+          },
+        ]
+      }
       gallery_pass_credits: {
         Row: {
           id: string
@@ -1611,6 +1640,10 @@ export type Database = {
     Functions: {
       record_dashboard_visit: {
         Args: { p_user_id: string }
+        Returns: undefined
+      }
+      record_site_view: {
+        Args: { p_user_id: string; p_new_visitor: boolean }
         Returns: undefined
       }
       admin_rate_limit_check: {

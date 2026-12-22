@@ -100,7 +100,7 @@ async function buildProPlan(): Promise<string> {
   const pricing = await getMarketingProPricing()
   return `מסלולי האתר הציבורי:
 FREE: עד ${FREE_HERO_IMAGE_LIMIT} תמונות הירו, גלריה ציבורית אחת מוצגת, עד ${FREE_GALLERY_PHOTO_LIMIT} תמונות בגלריה, ערכות עיצוב, אודות, יצירת קשר.
-PRO: וידאו הירו, פוסטים/בלוג, המלצות, חבילות צילום, לפני/אחרי, שאלות נפוצות, עד ${PRO_PUBLIC_GALLERY_LIMIT} גלריות ציבוריות (עד ${PRO_PUBLIC_PHOTO_LIMIT} תמונות בסך הכל).
+PRO: וידאו הירו, פוסטים/בלוג, המלצות, חבילות צילום, לפני/אחרי, שאלות נפוצות, עמוד "כניסות לאתר" (צפיות ומבקרות באתר הציבורי לפי יום, נספר מ-22/12/2026), עד ${PRO_PUBLIC_GALLERY_LIMIT} גלריות ציבוריות (עד ${PRO_PUBLIC_PHOTO_LIMIT} תמונות בסך הכל).
 (דומיין אישי הוא רכישה חד-פעמית נפרדת, ראי custom_domain.)
 מחירי PRO כרגע: חודשי ₪${pricing.monthlyPrice}${pricing.monthlyCompareAt ? ` (במקום ₪${pricing.monthlyCompareAt})` : ''}, שנתי ₪${pricing.yearlyPrice}${pricing.yearlyCompareAt ? ` (במקום ₪${pricing.yearlyCompareAt})` : ''}. ניתן להזכיר את המחירים הציבוריים האלה, לא פרטי חיוב אישיים.
 PRO באתר הציבורי אינו כולל גלריות פרטיות ואינו מגדיל את מכסתן — זה מוצר ומינוי נפרד (private_gallery_plans).

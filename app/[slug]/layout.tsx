@@ -40,6 +40,7 @@ import {
   toModernSiteHeaderProps,
 } from '@/lib/public-site/adapters/theme-props/modern'
 import { ModernPageChrome } from '@/components/photographer/react-site/ModernPageChrome'
+import { SiteViewBeacon } from '@/components/photographer/SiteViewBeacon'
 
 type PhotographerSiteLayoutProps = {
   children: ReactNode
@@ -180,6 +181,14 @@ export default async function PhotographerSiteLayout({
     portfolioPath: `${canonicalPath}/portfolio`,
   }
 
+  // Counts the visit in the browser (cached pages included) — see SiteViewBeacon.
+  const content = (
+    <>
+      <SiteViewBeacon studioId={typed.id} />
+      {children}
+    </>
+  )
+
   // Matches every page.tsx's own React-branch theme selection exactly (raw
   // selected_theme comparison, classic as the final fallback) — deliberately
   // NOT normalizeSiteTheme(), which has different fallback behavior
@@ -191,7 +200,7 @@ export default async function PhotographerSiteLayout({
         headerProps={toDarkSiteHeaderProps(chromeViewModel)}
         footerProps={toDarkSiteFooterProps(chromeViewModel)}
       >
-        {children}
+        {content}
       </DarkPageChrome>
     )
   }
@@ -203,7 +212,7 @@ export default async function PhotographerSiteLayout({
         headerProps={toElegantSiteHeaderProps(chromeViewModel)}
         footerProps={toElegantSiteFooterProps(chromeViewModel)}
       >
-        {children}
+        {content}
       </ElegantPageChrome>
     )
   }
@@ -215,7 +224,7 @@ export default async function PhotographerSiteLayout({
         headerProps={toModernSiteHeaderProps(chromeViewModel)}
         footerProps={toModernSiteFooterProps(chromeViewModel)}
       >
-        {children}
+        {content}
       </ModernPageChrome>
     )
   }
@@ -233,7 +242,7 @@ export default async function PhotographerSiteLayout({
       footerProps={toClassicSiteFooterProps(chromeViewModel)}
       banner={showAttributionBanner ? <StudioAttributionBanner /> : undefined}
     >
-      {children}
+      {content}
     </ClassicPageChrome>
   )
 }

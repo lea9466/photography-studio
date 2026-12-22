@@ -601,13 +601,38 @@ export class PaymentService {
       atPeriodEnd: true,
     })
 
+    // The customer already paid for the current period, so cancelling only
+    // stops the next renewal: the row stays `active` with
+    // `cancel_at_period_end` until `current_period_end`, and
+    // `hasActiveSubscriptionLike` cuts access exactly then. SUMIT itself has
+    // no "cancel at period end" — its recurring item is cancelled right away
+    // (so nothing more is charged) and the provider reports `cancelled`; this
+    // is where the paid-through period is kept. The daily cron flips such
+    // rows to `cancelled` once the period is over (expireEndedCancelledSubscriptions).
+    const periodEnd = subscription.current_period_end
+    const keepUntilPeriodEnd =
+      subscription.status === 'active' &&
+      periodEnd != null &&
+      new Date(periodEnd).getTime() > Date.now()
+
+    const result = keepUntilPeriodEnd
+      ? {
+          ...cancelled,
+          status: 'active' as const,
+          cancelAtPeriodEnd: true,
+          currentPeriodEnd: periodEnd,
+          nextPaymentAt: null,
+        }
+      : cancelled
+
     await this.repository.updateSubscription(subscription.id, {
-      status: cancelled.status,
-      cancelAtPeriodEnd: cancelled.cancelAtPeriodEnd,
-      cancelledAt: cancelled.cancelledAt,
+      status: result.status,
+      cancelAtPeriodEnd: result.cancelAtPeriodEnd,
+      cancelledAt: result.cancelledAt,
+      ...(keepUntilPeriodEnd ? { nextPaymentAt: null } : {}),
     })
 
-    return cancelled
+    return result
   }
 
   async updatePaymentMethod(
@@ -666,9 +691,12 @@ export class PaymentService {
     // the customer has no way to pay again. Scoped to one_time: a recurring
     // row's period end can lag until sumit-period-reconciliation syncs it, and
     // must never reopen checkout (double subscription).
+    // Same for a recurring row the customer cancelled: it stays 'active' until
+    // its paid-through period ends, and the daily cron may not have flipped it
+    // yet — its SUMIT item is already cancelled, so reopening checkout is safe.
     const oneTimeLapsed =
       subscription?.status === 'active' &&
-      subscription.payment_type === 'one_time' &&
+      (subscription.payment_type === 'one_time' || subscription.cancel_at_period_end) &&
       subscription.current_period_end !== null &&
       new Date(subscription.current_period_end).getTime() < Date.now()
     const effectiveStatus = oneTimeLapsed ? 'expired' : subscription?.status

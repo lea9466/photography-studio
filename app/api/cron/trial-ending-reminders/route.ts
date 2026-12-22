@@ -7,7 +7,10 @@ import { runOneTimePaymentExpiredNotifications } from '@/lib/subscriptions/one-t
 import { suspendCustomDomainsWithLapsedEntitlement } from '@/lib/domains/custom-domain-suspension'
 import { runClientGalleryLifecycle } from '@/lib/private-galleries/client-gallery-lifecycle'
 import { suspendClientGalleriesWithLapsedSubscription } from '@/lib/private-galleries/gallery-suspension'
-import { reconcileSumitSubscriptionPeriods } from '@/lib/payments/sumit-period-reconciliation'
+import {
+  expireEndedCancelledSubscriptions,
+  reconcileSumitSubscriptionPeriods,
+} from '@/lib/payments/sumit-period-reconciliation'
 
 export const dynamic = 'force-dynamic'
 export const revalidate = 0
@@ -184,6 +187,19 @@ export async function GET(request: NextRequest) {
     })
   }
 
+  // Subscriptions cancelled by the customer keep running until the period she
+  // paid for ends; once it has, mark them cancelled.
+  let cancelledSubscriptionExpiry: Record<string, unknown> = { error: 'did not run' }
+
+  try {
+    cancelledSubscriptionExpiry = await expireEndedCancelledSubscriptions()
+  } catch (error) {
+    hadFailure = true
+    console.error('[cancelled-subscription-expiry] cron failed', {
+      reason: error instanceof Error ? error.name : 'unknown',
+    })
+  }
+
   const body = {
     ok: !hadFailure,
     reminders,
@@ -194,6 +210,7 @@ export async function GET(request: NextRequest) {
     clientGalleryLifecycle,
     clientGallerySuspension,
     sumitPeriodReconciliation,
+    cancelledSubscriptionExpiry,
   }
   console.info('[trial-ending-reminders] cron response', body)
   return cronJson(body, hadFailure ? 500 : 200)

@@ -102,6 +102,7 @@ const PRO_FEATURE_DESCRIPTIONS: Record<ProFeature, string> = {
   faq: 'סקשן שאלות נפוצות בדף הבית הציבורי',
   multiple_public_galleries: 'יותר מגלריה ציבורית אחת באתר (עד 4 בפרו)',
   custom_domain: 'חיבור דומיין אישי (למשל www.השם-שלך.com) לאתר במקום כתובת ה-slug',
+  site_stats: 'עמוד "כניסות לאתר" — כמה צפיות ומבקרות היו באתר הציבורי בכל יום',
 }
 
 // admin_override is ambiguous on its own — it fires both when the team force

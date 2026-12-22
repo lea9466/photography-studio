@@ -44,6 +44,9 @@ export async function reconcileSumitSubscriptionPeriods(): Promise<{
     .eq('provider', 'sumit')
     .eq('payment_type', 'recurring')
     .eq('status', 'active')
+    // A cancelled-at-period-end row's SUMIT item is already cancelled; its
+    // period end is the paid-through date and must not be resynced.
+    .eq('cancel_at_period_end', false)
     .or(`current_period_end.is.null,current_period_end.lte.${dueBy}`)
 
   if (error) throw new Error(`failed to list active sumit subscriptions: ${error.message}`)
@@ -85,4 +88,26 @@ export async function reconcileSumitSubscriptionPeriods(): Promise<{
   }
 
   return { checked: rows.length, updated, failed }
+}
+
+/**
+ * A subscription the customer cancelled stays `active` with
+ * `cancel_at_period_end` until the period she paid for is over (see
+ * PaymentService.cancelSubscription). Access already ends at
+ * `current_period_end` via `hasActiveSubscriptionLike`; this sweep only
+ * makes the stored status say so, for the places that filter on
+ * `status = 'active'` alone (sitemap, reminder emails, admin lists).
+ */
+export async function expireEndedCancelledSubscriptions(): Promise<{ expired: number }> {
+  const admin = createAdminClient()
+  const { data, error } = await admin
+    .from('subscriptions')
+    .update({ status: 'cancelled' })
+    .eq('status', 'active')
+    .eq('cancel_at_period_end', true)
+    .lt('current_period_end', new Date().toISOString())
+    .select('id')
+
+  if (error) throw new Error(`failed to expire ended cancelled subscriptions: ${error.message}`)
+  return { expired: data?.length ?? 0 }
 }

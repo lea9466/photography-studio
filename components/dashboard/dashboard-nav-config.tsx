@@ -20,6 +20,7 @@ import {
   LayoutList,
   Sparkles,
   User,
+  BarChart3,
 } from 'lucide-react'
 
 import type { ProFeature } from '@/lib/subscriptions/types'
@@ -162,6 +163,16 @@ export const DASHBOARD_NAV_ITEMS: DashboardNavItem[] = [
     badge: 'new',
     proFeature: 'custom_domain',
     lockedTooltip: 'דומיין אישי לא כלול בתקופת הניסיון — שדרגי למנוי, או פתחי רק אותו בנפרד בתוספת חד-פעמית של ₪99, בלי מנוי מלא',
+  },
+  {
+    href: '/dashboard/site-stats',
+    label: 'כניסות לאתר',
+    icon: <BarChart3 className="h-5 w-5" />,
+    isActive: (pathname) => pathname.startsWith('/dashboard/site-stats'),
+    group: 'public',
+    badge: 'new',
+    proFeature: 'site_stats',
+    lockedTooltip: 'כניסות לאתר זמינות בפרו — שדרגי כדי לראות כמה אנשים נכנסו לאתר שלך בכל יום',
   },
   {
     href: '/dashboard/subscription',

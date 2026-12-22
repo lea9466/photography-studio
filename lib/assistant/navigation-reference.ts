@@ -14,6 +14,7 @@ const DASHBOARD_TABS = [
   { label: 'גלריות ציבוריות (באתר)', href: '/dashboard/galleries' },
   { label: 'סדר דף הבית', href: '/dashboard/homepage-layout' },
   { label: 'דומיין אישי', href: '/dashboard/custom-domain' },
+  { label: 'כניסות לאתר (PRO)', href: '/dashboard/site-stats' },
   { label: 'פוסטים', href: '/dashboard/posts' },
   { label: 'חבילות צילום', href: '/dashboard/packages' },
   { label: 'תגובות (המלצות לקוחות)', href: '/dashboard/reviews' },

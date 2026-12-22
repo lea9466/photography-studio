@@ -14,6 +14,7 @@ export const PRO_FEATURES = [
   'faq',
   'multiple_public_galleries',
   'custom_domain',
+  'site_stats',
 ] as const
 
 export type ProFeature = (typeof PRO_FEATURES)[number]
