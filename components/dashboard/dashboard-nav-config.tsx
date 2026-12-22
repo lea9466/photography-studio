@@ -165,6 +165,14 @@ export const DASHBOARD_NAV_ITEMS: DashboardNavItem[] = [
     lockedTooltip: 'דומיין אישי לא כלול בתקופת הניסיון — שדרגי למנוי, או פתחי רק אותו בנפרד בתוספת חד-פעמית של ₪99, בלי מנוי מלא',
   },
   {
+    href: '/dashboard/subscription',
+    label: 'מינוי',
+    icon: <CreditCard className="h-5 w-5" />,
+    isActive: (pathname) => pathname.startsWith('/dashboard/subscription'),
+    group: 'public',
+    badge: 'free',
+  },
+  {
     href: '/dashboard/site-stats',
     label: 'כניסות לאתר',
     icon: <BarChart3 className="h-5 w-5" />,
@@ -173,14 +181,6 @@ export const DASHBOARD_NAV_ITEMS: DashboardNavItem[] = [
     badge: 'new',
     proFeature: 'site_stats',
     lockedTooltip: 'כניסות לאתר זמינות בפרו — שדרגי כדי לראות כמה אנשים נכנסו לאתר שלך בכל יום',
-  },
-  {
-    href: '/dashboard/subscription',
-    label: 'מינוי',
-    icon: <CreditCard className="h-5 w-5" />,
-    isActive: (pathname) => pathname.startsWith('/dashboard/subscription'),
-    group: 'public',
-    badge: 'free',
   },
   {
     href: '/dashboard/contact',
